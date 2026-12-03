@@ -175,8 +175,8 @@ export default function PendingGrades() {
         <div className="mb-6">
           <h1 className="text-lg font-semibold text-slate-900">Calificaciones pendientes</h1>
           <p className="text-sm text-slate-500 mt-1">
-            Trabajos defendidos a los que aún les faltan calificaciones. Puedes dar más días a los
-            evaluadores o cerrar la nota con las calificaciones recibidas.
+            Trabajos con defensa programada a los que aún les faltan calificaciones. Puedes dar más
+            días a los evaluadores o cerrar la nota con las calificaciones recibidas.
           </p>
         </div>
 

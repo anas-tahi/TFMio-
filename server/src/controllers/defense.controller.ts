@@ -8,7 +8,12 @@ import { suggestJury } from "../utils/jurySuggestion.js";
 import { DEFAULT_JURY_SIZE, MAX_SCORE_DROP_FOR_DIVERSITY } from "../config/jurySuggestion.js";
 import { findDefenseConflicts, type ScheduledDefense } from "../utils/defenseConflicts.js";
 
-/** Coordinator: list matches in their degree that are ready for defense scheduling. */
+/**
+ * Coordinator: list matches in their degree that are ready for defense
+ * scheduling AND don't have a defense date yet. Once a defense is scheduled,
+ * the work disappears from here — there's nothing left to schedule, and it
+ * shows up instead in "Mis trabajos" and "Por calificar".
+ */
 export async function getDefenseReadyMatches(req: Request, res: Response, next: NextFunction) {
   try {
     const coordinator = await User.findById(req.user!.userId);
@@ -16,7 +21,10 @@ export async function getDefenseReadyMatches(req: Request, res: Response, next: 
       return res.status(400).json({ message: "No tienes una titulación asignada" });
     }
 
-    const works = await Work.find({ stage: WorkStage.DEFENSE_READY })
+    const works = await Work.find({
+      stage: WorkStage.DEFENSE_READY,
+      "defense.date": { $in: [null, undefined] },
+    })
       .populate({
         path: "student",
         match: { degree: coordinator.degreeManaged },

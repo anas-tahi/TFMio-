@@ -28,9 +28,11 @@ const roleLinks: Record<string, { href: string; label: string }[]> = {
   coordinator: [
     { href: "/", label: "Panel" },
     { href: "/coordinator/matches", label: "Emparejamientos" },
+    { href: "/coordinator/defense", label: "Defensas" },
+    { href: "/coordinator/rubrics", label: "Rúbricas" },
     { href: "/coordinator/history", label: "Historial" },
     { href: "/coordinator/calendar", label: "Calendario" },
-    { href: "/coordinator/pending-grades", label: "Por calificar" },
+    { href: "/coordinator/pending-grades", label: "Pendientes" },
     { href: "/coordinator/grades", label: "Calificaciones" },
   ],
 };
@@ -70,7 +72,7 @@ export default function Navbar() {
           TFM<span className="text-brand">io</span>
         </a>
 
-        <nav className="hidden md:flex items-center gap-5 flex-1">
+        <nav className="hidden md:flex items-center gap-4 flex-1 whitespace-nowrap">
           {links.map((link) => (
             <a
               key={link.href}
