@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import api from "../lib/api";
+import { useT } from "../lib/i18n";
 
 interface Criterion {
   name: string;
@@ -24,6 +25,7 @@ interface ScorePayload {
 }
 
 export default function GradeWork() {
+  const t = useT();
   const { workId } = useParams<{ workId: string }>();
 
   const [role, setRole] = useState<"tutor" | "jury" | null>(null);
@@ -54,7 +56,7 @@ export default function GradeWork() {
       })
       .catch((err) => {
         if (!cancelled) {
-          setError(err?.response?.data?.message || "No autorizado para calificar este trabajo");
+          setError(err?.response?.data?.message || t("gradeWork.notAuthorized"));
           setLoading(false);
         }
       });
@@ -81,11 +83,9 @@ export default function GradeWork() {
       .catch((err) => {
         if (cancelled) return;
         if (err?.response?.status === 409) {
-          setClosedMessage(
-            "La coordinación ya ha cerrado la calificación de este trabajo con las notas recibidas."
-          );
+          setClosedMessage(t("gradeWork.closedMsg"));
         } else {
-          setError(err?.response?.data?.message || "No se pudo cargar la rúbrica");
+          setError(err?.response?.data?.message || t("gradeWork.loadRubricError"));
         }
       })
       .finally(() => {
@@ -116,19 +116,19 @@ export default function GradeWork() {
       }
       const raw = (scores[c.name] ?? "").trim();
       if (raw === "") {
-        setFormError(`Falta la puntuación de «${c.name}»`);
+        setFormError(t("gradeWork.missingScore").replace("{0}", c.name));
         return;
       }
       const points = Number(raw);
       if (!Number.isFinite(points) || points < 0 || points > c.maxPoints) {
-        setFormError(`La puntuación de «${c.name}» debe estar entre 0 y ${c.maxPoints}`);
+        setFormError(t("gradeWork.scoreRangeError").replace("{0}", c.name).replace("{1}", String(c.maxPoints)));
         return;
       }
       payload.push({ name: c.name, points });
     }
 
     if (payload.every((p) => p.notEvaluated)) {
-      setFormError("Debes evaluar al menos un criterio");
+      setFormError(t("gradeWork.needOneError"));
       return;
     }
 
@@ -138,12 +138,10 @@ export default function GradeWork() {
       setSubmitted(true);
     } catch (err: any) {
       if (err?.response?.status === 409) {
-        setClosedMessage(
-          "La coordinación ya ha cerrado la calificación de este trabajo con las notas recibidas."
-        );
+        setClosedMessage(t("gradeWork.closedMsg"));
         setRubric(null);
       } else {
-        setFormError(err?.response?.data?.message || "No se pudo enviar la calificación");
+        setFormError(err?.response?.data?.message || t("gradeWork.submitError"));
       }
     } finally {
       setSubmitting(false);
@@ -153,17 +151,17 @@ export default function GradeWork() {
   if (submitted) {
     return (
       <div className="flex items-center justify-center px-4 py-20">
-        <div className="bg-white border border-slate-200 rounded-2xl p-8 max-w-md text-center">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-8 max-w-md text-center">
           <div className="text-2xl mb-2">✅</div>
-          <div className="text-sm font-medium text-slate-800">Calificación enviada</div>
-          <div className="text-xs text-slate-500 mt-2">
-            En cuanto todos los evaluadores hayan calificado, se calculará la nota final.
+          <div className="text-sm font-medium text-slate-800 dark:text-slate-100">{t("gradeWork.submittedTitle")}</div>
+          <div className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+            {t("gradeWork.submittedSubtitle")}
           </div>
           <a
             href="/"
             className="inline-block mt-4 text-xs px-4 py-2 rounded-lg bg-brand-dark text-white font-medium hover:opacity-90 transition"
           >
-            Volver al panel
+            {t("gradeWork.backToPanel")}
           </a>
         </div>
       </div>
@@ -173,15 +171,15 @@ export default function GradeWork() {
   if (closedMessage) {
     return (
       <div className="flex items-center justify-center px-4 py-20">
-        <div className="bg-white border border-slate-200 rounded-2xl p-8 max-w-md text-center">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-8 max-w-md text-center">
           <div className="text-2xl mb-2">🔒</div>
-          <div className="text-sm font-medium text-slate-800">Calificación ya cerrada</div>
-          <div className="text-xs text-slate-500 mt-2">{closedMessage}</div>
+          <div className="text-sm font-medium text-slate-800 dark:text-slate-100">{t("gradeWork.closedTitle")}</div>
+          <div className="text-xs text-slate-500 dark:text-slate-400 mt-2">{closedMessage}</div>
           <a
             href="/my-works"
             className="inline-block mt-4 text-xs px-4 py-2 rounded-lg bg-brand-dark text-white font-medium hover:opacity-90 transition"
           >
-            Volver a mis trabajos
+            {t("gradeWork.backToMyWorks")}
           </a>
         </div>
       </div>
@@ -192,15 +190,15 @@ export default function GradeWork() {
     <div className="px-4 py-10">
       <div className="max-w-lg mx-auto">
         <div className="mb-6">
-          <h1 className="text-lg font-semibold text-slate-900">Calificar trabajo</h1>
-          <p className="text-sm text-slate-500 mt-1">
-            {role ? `Evaluación como ${role === "tutor" ? "tutor" : "miembro del tribunal"}.` : ""}
+          <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t("gradeWork.title")}</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            {role ? `${t("gradeWork.evaluationAs")} ${role === "tutor" ? t("gradeWork.asTutor") : t("gradeWork.asJury")}.` : ""}
           </p>
         </div>
 
-        {loading && <div className="text-sm text-slate-500">Cargando…</div>}
+        {loading && <div className="text-sm text-slate-500 dark:text-slate-400">{t("common.loading")}</div>}
         {error && (
-          <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+          <div className="text-sm text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-lg px-3 py-2">
             {error}
           </div>
         )}
@@ -208,12 +206,14 @@ export default function GradeWork() {
         {!loading && !error && rubric && (
           <form
             onSubmit={handleSubmit}
-            className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4"
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 space-y-4"
           >
             {maxNotEvaluated > 0 && (
-              <div className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
-                Puedes dejar sin evaluar hasta {maxNotEvaluated} criterios ({skippedCount}/
-                {maxNotEvaluated}). La nota se calcula solo con los criterios evaluados.
+              <div className="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2">
+                {t("gradeWork.canSkipUpTo")
+                  .replace("{0}", String(maxNotEvaluated))
+                  .replace("{1}", String(skippedCount))
+                  .replace("{2}", String(maxNotEvaluated))}
               </div>
             )}
 
@@ -223,15 +223,15 @@ export default function GradeWork() {
               return (
                 <div key={c.name}>
                   <div className="flex items-center justify-between gap-3 mb-1">
-                    <label className="text-xs text-slate-600">
-                      {c.name} <span className="text-slate-400">(máx. {c.maxPoints})</span>
+                    <label className="text-xs text-slate-600 dark:text-slate-300">
+                      {c.name} <span className="text-slate-400 dark:text-slate-500">({t("gradeWork.maxLabel")} {c.maxPoints})</span>
                     </label>
                     {maxNotEvaluated > 0 && (
                       <label
                         className={`flex items-center gap-1.5 text-xs ${
                           !isSkipped && limitReached
                             ? "text-slate-300"
-                            : "text-slate-500 cursor-pointer"
+                            : "text-slate-500 dark:text-slate-400 cursor-pointer"
                         }`}
                       >
                         <input
@@ -240,7 +240,7 @@ export default function GradeWork() {
                           disabled={!isSkipped && limitReached}
                           onChange={() => toggleSkipped(c.name)}
                         />
-                        No evaluado
+                        {t("gradeWork.notEvaluated")}
                       </label>
                     )}
                   </div>
@@ -255,14 +255,14 @@ export default function GradeWork() {
                       setFormError("");
                       setScores((s) => ({ ...s, [c.name]: e.target.value }));
                     }}
-                    className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 disabled:bg-slate-50 disabled:text-slate-400"
+                    className="w-full text-sm border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 disabled:bg-slate-50 dark:bg-slate-950 disabled:text-slate-400 dark:text-slate-500"
                   />
                 </div>
               );
             })}
 
             {formError && (
-              <div className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+              <div className="text-xs text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-lg px-3 py-2">
                 {formError}
               </div>
             )}
@@ -272,7 +272,7 @@ export default function GradeWork() {
               disabled={submitting}
               className="w-full text-xs px-4 py-2.5 rounded-lg bg-brand-dark text-white font-medium hover:opacity-90 transition disabled:opacity-60"
             >
-              {submitting ? "Enviando…" : "Enviar calificación"}
+              {submitting ? t("gradeWork.sending") : t("gradeWork.sendGrade")}
             </button>
           </form>
         )}

@@ -5,15 +5,24 @@ import { Work } from "../models/Work.js";
 import { Topic } from "../models/Topic.js";
 import { Interest } from "../models/Interest.js";
 import { Degree } from "../models/Degree.js";
-import { ProposalStatus, WorkStage, TopicStatus, NotificationType, UserRole, InterestStatus } from "../types/index.js";
+import { ProposalStatus, WorkStage, TopicStatus, NotificationType, UserRole, InterestStatus, TutorFinalDecision } from "../types/index.js";
 import { notify } from "../services/notification.service.js";
 import { isPastDeadline } from "../utils/deadlineCheck.js";
+import { MAX_MATCHES_PER_TUTOR } from "../config/limits.js";
 
-const MAX_MATCHES_PER_TUTOR = 4;
 
-/** True if the student already has an active match (not rejected/closed). */
+
+/**
+ * True if the student already has an active match. A Work the tutor
+ * cancelled after the coordinator's review (tutorFinalDecision: CANCELLED)
+ * doesn't count — otherwise that student would be permanently unable to get
+ * matched to anyone else, since the old Work record never goes away.
+ */
 async function hasActiveMatch(studentId: string): Promise<boolean> {
-  const count = await Work.countDocuments({ student: studentId });
+  const count = await Work.countDocuments({
+    student: studentId,
+    tutorFinalDecision: { $ne: TutorFinalDecision.CANCELLED },
+  });
   return count > 0;
 }
 

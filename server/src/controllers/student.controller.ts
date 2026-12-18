@@ -39,18 +39,24 @@ export async function updateProfile(req: Request, res: Response, next: NextFunct
 
     let updatedUser = user;
 
+    // If the AI service is down, the profile fields above are still saved —
+    // only the embedding/summary step is skipped, same as the tutor profile.
     if (profileText.trim().length > 0) {
-      const [embedding, aiSummary] = await Promise.all([
-        embed(profileText),
-        generateProfileSummary(profileText),
-      ]);
+      try {
+        const [embedding, aiSummary] = await Promise.all([
+          embed(profileText),
+          generateProfileSummary(profileText),
+        ]);
 
-      const withAi = await User.findByIdAndUpdate(
-        req.user!.userId,
-        { embedding, aiSummary },
-        { new: true }
-      );
-      if (withAi) updatedUser = withAi;
+        const withAi = await User.findByIdAndUpdate(
+          req.user!.userId,
+          { embedding, aiSummary },
+          { new: true }
+        );
+        if (withAi) updatedUser = withAi;
+      } catch (err) {
+        console.warn("Student profile saved, but the embedding/summary failed:", err);
+      }
     }
 
     return res.json({ user: updatedUser });

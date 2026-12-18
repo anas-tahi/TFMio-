@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../lib/api";
+import { useT } from "../lib/i18n";
 
 interface Degree {
   matchingDeadline?: string;
@@ -15,6 +16,7 @@ function toInputDate(iso?: string) {
 }
 
 export default function CoordinatorCalendar() {
+  const t = useT();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -38,7 +40,7 @@ export default function CoordinatorCalendar() {
         setPresentationPeriodEnd(toInputDate(d.presentationPeriodEnd));
         setGradingDays(String(d.gradingDays ?? 7));
       })
-      .catch(() => setError("No se pudo cargar el calendario"))
+      .catch(() => setError(t("coordCalendar.loadError")))
       .finally(() => setLoading(false));
   }, []);
 
@@ -61,7 +63,7 @@ export default function CoordinatorCalendar() {
       }
       setSaved(true);
     } catch {
-      alert("No se pudo guardar el calendario");
+      alert(t("coordCalendar.saveError"));
     } finally {
       setSaving(false);
     }
@@ -82,72 +84,71 @@ export default function CoordinatorCalendar() {
     <div className="px-4 py-10">
       <div className="max-w-lg mx-auto">
         <div className="mb-6">
-          <h1 className="text-lg font-semibold text-slate-900">Calendario académico</h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Define los plazos para tu titulación. Una vez pasado el plazo de elección,
-            los estudiantes ya no podrán enviar nuevas solicitudes.
+          <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t("coordCalendar.title")}</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            {t("coordCalendar.subtitle")}
           </p>
         </div>
 
-        {loading && <div className="text-sm text-slate-500">Cargando…</div>}
+        {loading && <div className="text-sm text-slate-500 dark:text-slate-400">{t("common.loading")}</div>}
         {error && (
-          <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+          <div className="text-sm text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-lg px-3 py-2">
             {error}
           </div>
         )}
 
         {!loading && !error && (
-          <form onSubmit={handleSave} className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+          <form onSubmit={handleSave} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 space-y-4">
             <div>
-              <label className="text-xs text-slate-500 mb-1 block">
-                Plazo para elegir tutor/tema
+              <label className="text-xs text-slate-500 dark:text-slate-400 mb-1 block">
+                {t("coordCalendar.matchingDeadline")}
               </label>
               <input
                 type="date"
                 value={matchingDeadline}
                 onChange={(e) => setMatchingDeadline(e.target.value)}
-                className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2"
+                className="w-full text-sm border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2"
               />
             </div>
             <div>
-              <label className="text-xs text-slate-500 mb-1 block">
-                Plazo de entrega de la memoria
+              <label className="text-xs text-slate-500 dark:text-slate-400 mb-1 block">
+                {t("coordCalendar.submissionDeadline")}
               </label>
               <input
                 type="date"
                 value={submissionDeadline}
                 onChange={(e) => setSubmissionDeadline(e.target.value)}
-                className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2"
+                className="w-full text-sm border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs text-slate-500 mb-1 block">
-                  Inicio de presentaciones
+                <label className="text-xs text-slate-500 dark:text-slate-400 mb-1 block">
+                  {t("coordCalendar.presentationStart")}
                 </label>
                 <input
                   type="date"
                   value={presentationPeriodStart}
                   onChange={(e) => setPresentationPeriodStart(e.target.value)}
-                  className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2"
+                  className="w-full text-sm border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2"
                 />
               </div>
               <div>
-                <label className="text-xs text-slate-500 mb-1 block">
-                  Fin de presentaciones
+                <label className="text-xs text-slate-500 dark:text-slate-400 mb-1 block">
+                  {t("coordCalendar.presentationEnd")}
                 </label>
                 <input
                   type="date"
                   value={presentationPeriodEnd}
                   onChange={(e) => setPresentationPeriodEnd(e.target.value)}
-                  className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2"
+                  className="w-full text-sm border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2"
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-xs text-slate-500 mb-1 block">
-                Plazo para calificar tras la defensa (días)
+              <label className="text-xs text-slate-500 dark:text-slate-400 mb-1 block">
+                {t("coordCalendar.gradingDaysLabel")}
               </label>
               <input
                 type="number"
@@ -158,17 +159,16 @@ export default function CoordinatorCalendar() {
                   setSaved(false);
                   setGradingDays(e.target.value);
                 }}
-                className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2"
+                className="w-full text-sm border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2"
               />
-              <p className="text-[11px] text-slate-400 mt-1">
-                Días que tienen el tutor y el tribunal, tras la defensa, para entregar su
-                calificación. Entre 1 y 60; por defecto 7.
+              <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+                {t("coordCalendar.gradingDaysHint")}
               </p>
             </div>
 
             {saved && (
               <div className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
-                Calendario guardado correctamente
+                {t("coordCalendar.savedOk")}
               </div>
             )}
 
@@ -177,7 +177,7 @@ export default function CoordinatorCalendar() {
               disabled={saving}
               className="w-full text-xs px-4 py-2.5 rounded-lg bg-brand-dark text-white font-medium hover:opacity-90 transition disabled:opacity-60"
             >
-              {saving ? "Guardando…" : "Guardar calendario"}
+              {saving ? t("coordCalendar.saving") : t("coordCalendar.save")}
             </button>
           </form>
         )}
@@ -186,7 +186,7 @@ export default function CoordinatorCalendar() {
           onClick={handleDownloadReport}
           className="w-full mt-4 text-xs px-4 py-2.5 rounded-lg border border-brand text-brand font-medium hover:bg-brand-light transition"
         >
-          Descargar informe de asignaciones (PDF)
+          {t("coordCalendar.downloadReport")}
         </button>
       </div>
     </div>

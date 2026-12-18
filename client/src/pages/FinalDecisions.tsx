@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../lib/api";
+import { useT } from "../lib/i18n";
 
 interface StudentRef {
   fullName: string;
@@ -18,18 +19,19 @@ interface WorkItem {
   coordinatorNote?: string;
 }
 
-const coordinatorLabels: Record<string, string> = {
-  approved: "Aprobado por el coordinador",
-  rejected: "Rechazado por el coordinador",
-  not_reviewed: "El coordinador no intervino",
+const coordinatorLabelKeys: Record<string, "finalDecisions.coordApproved" | "finalDecisions.coordRejected" | "finalDecisions.coordNotReviewed"> = {
+  approved: "finalDecisions.coordApproved",
+  rejected: "finalDecisions.coordRejected",
+  not_reviewed: "finalDecisions.coordNotReviewed",
 };
 const coordinatorColors: Record<string, string> = {
   approved: "bg-emerald-50 text-emerald-700",
-  rejected: "bg-red-50 text-red-700",
-  not_reviewed: "bg-slate-100 text-slate-500",
+  rejected: "bg-red-50 dark:bg-red-950/30 text-red-700 dark:text-red-400",
+  not_reviewed: "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400",
 };
 
 export default function FinalDecisions() {
+  const t = useT();
   const [items, setItems] = useState<WorkItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -40,7 +42,7 @@ export default function FinalDecisions() {
     api
       .get<{ works: WorkItem[] }>("/final-decisions")
       .then((res) => setItems(res.data.works))
-      .catch(() => setError("No se pudieron cargar las decisiones pendientes"))
+      .catch(() => setError(t("finalDecisions.loadError")))
       .finally(() => setLoading(false));
   }
 
@@ -54,7 +56,7 @@ export default function FinalDecisions() {
       await api.patch(`/final-decisions/${id}/decision`, { decision });
       setItems((prev) => prev.filter((w) => w._id !== id));
     } catch (err: any) {
-      alert(err?.response?.data?.message || "No se pudo procesar la decisión");
+      alert(err?.response?.data?.message || t("finalDecisions.decisionError"));
     } finally {
       setBusy((s) => ({ ...s, [id]: false }));
     }
@@ -64,33 +66,33 @@ export default function FinalDecisions() {
     <div className="px-4 py-10">
       <div className="max-w-2xl mx-auto">
         <div className="mb-6">
-          <h1 className="text-lg font-semibold text-slate-900">Decisión final</h1>
-          <p className="text-sm text-slate-500 mt-1">
-            El coordinador ya dio su opinión. La decisión final es tuya.
+          <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t("finalDecisions.title")}</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            {t("finalDecisions.subtitle")}
           </p>
         </div>
 
-        {loading && <div className="text-sm text-slate-500">Cargando…</div>}
+        {loading && <div className="text-sm text-slate-500 dark:text-slate-400">{t("common.loading")}</div>}
         {error && (
-          <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+          <div className="text-sm text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-lg px-3 py-2">
             {error}
           </div>
         )}
 
         {!loading && !error && items.length === 0 && (
-          <div className="text-sm text-slate-500 bg-white border border-slate-200 rounded-2xl p-6 text-center">
-            No tienes decisiones pendientes.
+          <div className="text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 text-center">
+            {t("finalDecisions.empty")}
           </div>
         )}
 
         <div className="space-y-3">
           {items.map((item) => (
-            <div key={item._id} className="bg-white rounded-2xl border border-slate-200 p-5">
-              <div className="text-sm font-medium text-slate-900">{item.student.fullName}</div>
-              <div className="text-xs text-slate-500">{item.student.email}</div>
+            <div key={item._id} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-5">
+              <div className="text-sm font-medium text-slate-900 dark:text-slate-100">{item.student.fullName}</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">{item.student.email}</div>
 
-              <div className="text-xs text-slate-500 mt-2">
-                Tema: <span className="text-slate-700">{item.topic.title}</span>
+              <div className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+                {t("common.topic")}: <span className="text-slate-700 dark:text-slate-300">{item.topic.title}</span>
               </div>
 
               <span
@@ -98,12 +100,12 @@ export default function FinalDecisions() {
                   coordinatorColors[item.coordinatorDecision]
                 }`}
               >
-                {coordinatorLabels[item.coordinatorDecision]}
+                {t(coordinatorLabelKeys[item.coordinatorDecision])}
               </span>
 
               {item.coordinatorNote && (
-                <div className="mt-3 text-xs bg-slate-50 text-slate-700 rounded-lg px-3 py-2 leading-relaxed border border-slate-100">
-                  <strong>Nota del coordinador:</strong> {item.coordinatorNote}
+                <div className="mt-3 text-xs bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 rounded-lg px-3 py-2 leading-relaxed border border-slate-100 dark:border-slate-800">
+                  <strong>{t("finalDecisions.coordNote")}</strong> {item.coordinatorNote}
                 </div>
               )}
 
@@ -113,14 +115,14 @@ export default function FinalDecisions() {
                   disabled={busy[item._id]}
                   className="text-xs px-4 py-2 rounded-lg bg-brand-dark text-white font-medium hover:opacity-90 transition disabled:opacity-60"
                 >
-                  Confirmar
+                  {t("finalDecisions.confirm")}
                 </button>
                 <button
                   onClick={() => decide(item._id, "cancel")}
                   disabled={busy[item._id]}
-                  className="text-xs px-4 py-2 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50 transition disabled:opacity-60"
+                  className="text-xs px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 dark:hover:bg-slate-700 transition disabled:opacity-60"
                 >
-                  Cancelar
+                  {t("finalDecisions.cancel")}
                 </button>
               </div>
             </div>

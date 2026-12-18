@@ -13,7 +13,7 @@
 import { embed, cosineSimilarity, buildProfileText } from "../services/llm.service.js";
 
 async function main() {
-  console.log("── TFMio embedding pipeline test ──\n");
+  console.log("── TFEstudio embedding pipeline test ──\n");
 
   // 1. A fake student profile
   const profileText = buildProfileText({

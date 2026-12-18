@@ -45,14 +45,14 @@ async function seedUsers(degrees: Awaited<ReturnType<typeof seedDegrees>>) {
   // ── Coordinators — one per degree, as Miguel requested ──
   const coordinators = await User.insertMany([
     {
-      email: "coord.mii@fake.tfmio.es",
+      email: "coord.mii@fake.tfestudio.es",
       password: hashed,
       fullName: "Isabel Fernández (Coord. MII)",
       role: UserRole.COORDINATOR,
       degreeManaged: mii._id,
     },
     {
-      email: "coord.gii@fake.tfmio.es",
+      email: "coord.gii@fake.tfestudio.es",
       password: hashed,
       fullName: "Rafael Ortega (Coord. GII)",
       role: UserRole.COORDINATOR,
@@ -67,7 +67,7 @@ async function seedUsers(degrees: Awaited<ReturnType<typeof seedDegrees>>) {
   // ── Tutors ──
   const tutors = await User.insertMany([
     {
-      email: "miguel.garcia@fake.tfmio.es",
+      email: "miguel.garcia@fake.tfestudio.es",
       password: hashed,
       fullName: "Prof. Miguel García Silvente",
       role: UserRole.TUTOR,
@@ -76,7 +76,7 @@ async function seedUsers(degrees: Awaited<ReturnType<typeof seedDegrees>>) {
       degrees: [mii._id, mcdic._id],
     },
     {
-      email: "ana.lopez@fake.tfmio.es",
+      email: "ana.lopez@fake.tfestudio.es",
       password: hashed,
       fullName: "Prof. Ana López",
       role: UserRole.TUTOR,
@@ -85,7 +85,7 @@ async function seedUsers(degrees: Awaited<ReturnType<typeof seedDegrees>>) {
       degrees: [mii._id],
     },
     {
-      email: "ramon.castro@fake.tfmio.es",
+      email: "ramon.castro@fake.tfestudio.es",
       password: hashed,
       fullName: "Prof. Ramón Castro",
       role: UserRole.TUTOR,
@@ -98,7 +98,7 @@ async function seedUsers(degrees: Awaited<ReturnType<typeof seedDegrees>>) {
   // ── Students — varied skill profiles so recommendations are meaningfully different ──
   const students = await User.insertMany([
     {
-      email: "anas.tahir@fake.tfmio.es",
+      email: "anas.tahir@fake.tfestudio.es",
       password: hashed,
       fullName: "Anas Tahir",
       role: UserRole.STUDENT,
@@ -109,7 +109,7 @@ async function seedUsers(degrees: Awaited<ReturnType<typeof seedDegrees>>) {
       workStyle: "Applied / engineering-focused",
     },
     {
-      email: "laura.romero@fake.tfmio.es",
+      email: "laura.romero@fake.tfestudio.es",
       password: hashed,
       fullName: "Laura Romero",
       role: UserRole.STUDENT,
@@ -120,7 +120,7 @@ async function seedUsers(degrees: Awaited<ReturnType<typeof seedDegrees>>) {
       workStyle: "Research-focused",
     },
     {
-      email: "carlos.medina@fake.tfmio.es",
+      email: "carlos.medina@fake.tfestudio.es",
       password: hashed,
       fullName: "Carlos Medina",
       role: UserRole.STUDENT,

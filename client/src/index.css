@@ -7,3 +7,8 @@ body {
   font-family: "Inter", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
+
+body.dark,
+html.dark body {
+  background-color: #020617;
+}

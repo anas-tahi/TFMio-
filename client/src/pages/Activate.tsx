@@ -2,8 +2,10 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../lib/api";
 import { useAuth } from "../store/auth";
+import { useT } from "../lib/i18n";
 
 export default function Activate() {
+  const t = useT();
   const navigate = useNavigate();
   const setToken = useAuth((s) => s.setToken);
 
@@ -30,7 +32,7 @@ export default function Activate() {
       setFullName(res.data.fullName);
       setStep("password");
     } catch (err: any) {
-      setError(err?.response?.data?.message || "No se pudo verificar el código");
+      setError(err?.response?.data?.message || t("activate.verifyCodeError"));
     } finally {
       setLoading(false);
     }
@@ -40,11 +42,11 @@ export default function Activate() {
     e.preventDefault();
     setError("");
     if (password.length < 6) {
-      setError("La contraseña debe tener al menos 6 caracteres");
+      setError(t("activate.passwordTooShort"));
       return;
     }
     if (password !== confirmPassword) {
-      setError("Las contraseñas no coinciden");
+      setError(t("activate.passwordMismatch"));
       return;
     }
     setLoading(true);
@@ -57,7 +59,7 @@ export default function Activate() {
       setToken(res.data.token);
       navigate("/");
     } catch (err: any) {
-      setError(err?.response?.data?.message || "No se pudo activar la cuenta");
+      setError(err?.response?.data?.message || t("activate.activateError"));
     } finally {
       setLoading(false);
     }
@@ -73,31 +75,31 @@ export default function Activate() {
       <div className="relative w-full max-w-sm animate-fade-in-up">
         <div className="text-center mb-6">
           <div className="text-3xl font-bold text-white tracking-tight">
-            TFM<span className="text-brand">io</span>
+            TFE<span className="text-brand">studio</span>
           </div>
-          <div className="text-xs text-white/60 mt-1">Activación de cuenta</div>
+          <div className="text-xs text-white/60 mt-1">{t("activate.subtitle")}</div>
         </div>
 
         <div className="bg-white/95 backdrop-blur rounded-2xl border border-white/20 p-6 shadow-2xl">
           {step === "verify" && (
             <form onSubmit={handleVerify} className="space-y-3">
               <div>
-                <label className="text-xs text-slate-500 mb-1 block">Correo académico</label>
+                <label className="text-xs text-slate-500 dark:text-slate-400 mb-1 block">{t("activate.emailLabel")}</label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2.5 transition focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand"
+                  className="w-full text-sm border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2.5 transition focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand"
                   placeholder="nombre.apellido@correo.ugr.es"
                   required
                 />
               </div>
               <div>
-                <label className="text-xs text-slate-500 mb-1 block">Código de activación</label>
+                <label className="text-xs text-slate-500 dark:text-slate-400 mb-1 block">{t("activate.codeLabel")}</label>
                 <input
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
-                  className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2.5 tracking-widest transition focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand"
+                  className="w-full text-sm border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2.5 tracking-widest transition focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand"
                   placeholder="123456"
                   maxLength={6}
                   required
@@ -105,7 +107,7 @@ export default function Activate() {
               </div>
 
               {error && (
-                <div className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 animate-fade-in">
+                <div className="text-xs text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-lg px-3 py-2 animate-fade-in">
                   {error}
                 </div>
               )}
@@ -115,39 +117,39 @@ export default function Activate() {
                 disabled={loading}
                 className="w-full text-xs px-4 py-2.5 rounded-lg bg-brand-dark text-white font-medium hover:opacity-90 active:scale-[0.98] disabled:opacity-60 transition-all"
               >
-                {loading ? "Verificando…" : "Verificar"}
+                {loading ? t("activate.verifying") : t("activate.verify")}
               </button>
             </form>
           )}
 
           {step === "password" && (
             <form onSubmit={handleSetPassword} className="space-y-3 animate-fade-in">
-              <div className="text-sm text-slate-700 mb-2">
-                Hola, <strong>{fullName}</strong>. Crea tu contraseña para continuar.
+              <div className="text-sm text-slate-700 dark:text-slate-300 mb-2">
+                {t("activate.greeting")} <strong>{fullName}</strong>. {t("activate.createPasswordPrompt")}
               </div>
               <div>
-                <label className="text-xs text-slate-500 mb-1 block">Nueva contraseña</label>
+                <label className="text-xs text-slate-500 dark:text-slate-400 mb-1 block">{t("activate.newPassword")}</label>
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2.5 transition focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand"
+                  className="w-full text-sm border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2.5 transition focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand"
                   required
                 />
               </div>
               <div>
-                <label className="text-xs text-slate-500 mb-1 block">Confirmar contraseña</label>
+                <label className="text-xs text-slate-500 dark:text-slate-400 mb-1 block">{t("activate.confirmPassword")}</label>
                 <input
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2.5 transition focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand"
+                  className="w-full text-sm border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2.5 transition focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand"
                   required
                 />
               </div>
 
               {error && (
-                <div className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 animate-fade-in">
+                <div className="text-xs text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-lg px-3 py-2 animate-fade-in">
                   {error}
                 </div>
               )}
@@ -157,7 +159,7 @@ export default function Activate() {
                 disabled={loading}
                 className="w-full text-xs px-4 py-2.5 rounded-lg bg-brand-dark text-white font-medium hover:opacity-90 active:scale-[0.98] disabled:opacity-60 transition-all"
               >
-                {loading ? "Guardando…" : "Crear contraseña y entrar"}
+                {loading ? t("activate.saving") : t("activate.createAndEnter")}
               </button>
             </form>
           )}
@@ -165,7 +167,7 @@ export default function Activate() {
 
         <div className="text-center mt-4">
           <a href="/login" className="text-xs text-white/70 hover:text-white font-medium transition">
-            ¿Ya tienes contraseña? Inicia sesión
+            {t("activate.alreadyHavePassword")}
           </a>
         </div>
       </div>

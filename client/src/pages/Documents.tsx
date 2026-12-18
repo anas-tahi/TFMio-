@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import api from "../lib/api";
 import { useAuth } from "../store/auth";
+import { useUI } from "../store/ui";
+import { useT } from "../lib/i18n";
 
 type DocType = "proposal" | "progress_report" | "memory";
 
@@ -16,23 +18,25 @@ interface DocumentItem {
   createdAt: string;
 }
 
-const typeLabels: Record<DocType, string> = {
-  proposal: "Propuesta",
-  progress_report: "Informe de progreso",
-  memory: "Memoria final",
+const typeLabelKeys: Record<DocType, "docType.proposal" | "docType.progress_report" | "docType.memory"> = {
+  proposal: "docType.proposal",
+  progress_report: "docType.progress_report",
+  memory: "docType.memory",
 };
-const statusLabels: Record<string, string> = {
-  submitted: "Enviado, pendiente de revisión",
-  approved: "Aprobado",
-  revision_requested: "Cambios solicitados",
+const statusLabelKeys: Record<string, "docStatus.submitted" | "docStatus.approved" | "docStatus.revision_requested"> = {
+  submitted: "docStatus.submitted",
+  approved: "docStatus.approved",
+  revision_requested: "docStatus.revision_requested",
 };
 const statusColors: Record<string, string> = {
-  submitted: "bg-slate-100 text-slate-600",
+  submitted: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300",
   approved: "bg-emerald-50 text-emerald-700",
-  revision_requested: "bg-amber-50 text-amber-700",
+  revision_requested: "bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400",
 };
 
 export default function Documents() {
+  const t = useT();
+  const lang = useUI((s) => s.lang);
   const { workId } = useParams<{ workId: string }>();
   const user = useAuth((s) => s.user);
   const isTutor = user?.role === "tutor";
@@ -53,7 +57,7 @@ export default function Documents() {
     api
       .get<{ documents: DocumentItem[] }>(`/documents/${workId}`)
       .then((res) => setDocs(res.data.documents))
-      .catch(() => setError("No se pudieron cargar los documentos"))
+      .catch(() => setError(t("documents.loadError")))
       .finally(() => setLoading(false));
   }
 
@@ -64,11 +68,11 @@ export default function Documents() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!file) {
-      alert("Selecciona un archivo PDF");
+      alert(t("documents.selectPdf"));
       return;
     }
     if (file.type !== "application/pdf") {
-      alert("Solo se permiten archivos PDF");
+      alert(t("documents.onlyPdf"));
       return;
     }
 
@@ -84,7 +88,7 @@ export default function Documents() {
       setFile(null);
       load();
     } catch (err: any) {
-      alert(err?.response?.data?.message || "No se pudo enviar el documento");
+      alert(err?.response?.data?.message || t("documents.submitError"));
     } finally {
       setSubmitting(false);
     }
@@ -104,7 +108,7 @@ export default function Documents() {
   async function handleReview(id: string, decision: "approve" | "request_revision") {
     const note = reviewNote[id]?.trim();
     if (decision === "request_revision" && !note) {
-      alert("Escribe qué cambios pides");
+      alert(t("documents.needNoteError"));
       return;
     }
     setReviewing((s) => ({ ...s, [id]: true }));
@@ -112,7 +116,7 @@ export default function Documents() {
       await api.patch(`/documents/${id}/review`, { decision, note: note || undefined });
       load();
     } catch {
-      alert("No se pudo procesar la revisión");
+      alert(t("documents.reviewError"));
     } finally {
       setReviewing((s) => ({ ...s, [id]: false }));
     }
@@ -122,35 +126,35 @@ export default function Documents() {
     <div className="px-4 py-10">
       <div className="max-w-2xl mx-auto">
         <div className="mb-6">
-          <h1 className="text-lg font-semibold text-slate-900">Documentos</h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t("documents.title")}</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
             {isTutor
-              ? "Revisa los documentos entregados, con ayuda de la IA."
-              : "Sube tu propuesta, informes de progreso y memoria final en PDF."}
+              ? t("documents.subtitleTutor")
+              : t("documents.subtitleStudent")}
           </p>
         </div>
 
         {!isTutor && (
-          <form onSubmit={handleSubmit} className="bg-white border border-slate-200 rounded-2xl p-6 mb-6 space-y-3">
+          <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 mb-6 space-y-3">
             <div>
-              <label className="text-xs text-slate-500 mb-1 block">Tipo de documento</label>
+              <label className="text-xs text-slate-500 dark:text-slate-400 mb-1 block">{t("documents.docTypeLabel")}</label>
               <select
                 value={docType}
                 onChange={(e) => setDocType(e.target.value as DocType)}
-                className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2"
+                className="w-full text-sm border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2"
               >
-                <option value="proposal">Propuesta</option>
-                <option value="progress_report">Informe de progreso</option>
-                <option value="memory">Memoria final</option>
+                <option value="proposal">{t("docType.proposal")}</option>
+                <option value="progress_report">{t("docType.progress_report")}</option>
+                <option value="memory">{t("docType.memory")}</option>
               </select>
             </div>
             <div>
-              <label className="text-xs text-slate-500 mb-1 block">Archivo PDF</label>
+              <label className="text-xs text-slate-500 dark:text-slate-400 mb-1 block">{t("documents.pdfFileLabel")}</label>
               <input
                 type="file"
                 accept="application/pdf"
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 file:mr-3 file:text-xs file:px-3 file:py-1.5 file:rounded-md file:border-0 file:bg-brand-light file:text-brand-dark"
+                className="w-full text-sm border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 file:mr-3 file:text-xs file:px-3 file:py-1.5 file:rounded-md file:border-0 file:bg-brand-light file:text-brand-dark"
               />
             </div>
             <button
@@ -158,35 +162,35 @@ export default function Documents() {
               disabled={submitting}
               className="text-xs px-4 py-2.5 rounded-lg bg-brand-dark text-white font-medium hover:opacity-90 transition disabled:opacity-60"
             >
-              {submitting ? "Analizando y enviando…" : "Entregar documento"}
+              {submitting ? t("documents.analyzingSending") : t("documents.submit")}
             </button>
           </form>
         )}
 
-        {loading && <div className="text-sm text-slate-500">Cargando…</div>}
+        {loading && <div className="text-sm text-slate-500 dark:text-slate-400">{t("common.loading")}</div>}
         {error && (
-          <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+          <div className="text-sm text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-lg px-3 py-2">
             {error}
           </div>
         )}
 
         {!loading && !error && docs.length === 0 && (
-          <div className="text-sm text-slate-500 bg-white border border-slate-200 rounded-2xl p-6 text-center">
-            Aún no se ha entregado ningún documento.
+          <div className="text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 text-center">
+            {t("documents.empty")}
           </div>
         )}
 
         <div className="space-y-3">
           {docs.map((doc) => (
-            <div key={doc._id} className="bg-white rounded-2xl border border-slate-200 p-5">
+            <div key={doc._id} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-5">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-sm font-medium text-slate-900">{typeLabels[doc.type]}</span>
+                <span className="text-sm font-medium text-slate-900 dark:text-slate-100">{t(typeLabelKeys[doc.type])}</span>
                 <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${statusColors[doc.status]}`}>
-                  {statusLabels[doc.status]}
+                  {t(statusLabelKeys[doc.status])}
                 </span>
               </div>
-              <div className="text-[10px] text-slate-400 mt-1">
-                {new Date(doc.createdAt).toLocaleDateString("es-ES")}
+              <div className="text-[10px] text-slate-400 dark:text-slate-500 mt-1">
+                {new Date(doc.createdAt).toLocaleDateString(lang === "es" ? "es-ES" : "en-US")}
               </div>
 
               <button
@@ -198,17 +202,17 @@ export default function Documents() {
 
               {doc.aiSummary && (
                 <div className="mt-3 text-xs bg-brand-light text-brand-dark rounded-lg px-3 py-2 leading-relaxed">
-                  <strong>Resumen IA:</strong> {doc.aiSummary}
+                  <strong>{t("documents.aiSummary")}</strong> {doc.aiSummary}
                 </div>
               )}
               {doc.aiMissingSections && doc.aiMissingSections.length > 0 && (
-                <div className="mt-2 text-xs bg-amber-50 text-amber-800 rounded-lg px-3 py-2 leading-relaxed">
-                  <strong>Secciones que faltan (IA):</strong> {doc.aiMissingSections.join(", ")}
+                <div className="mt-2 text-xs bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 rounded-lg px-3 py-2 leading-relaxed">
+                  <strong>{t("documents.aiMissingSections")}</strong> {doc.aiMissingSections.join(", ")}
                 </div>
               )}
               {doc.reviewNote && (
-                <div className="mt-2 text-xs bg-slate-50 text-slate-700 rounded-lg px-3 py-2 leading-relaxed border border-slate-100">
-                  <strong>Nota del tutor:</strong> {doc.reviewNote}
+                <div className="mt-2 text-xs bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 rounded-lg px-3 py-2 leading-relaxed border border-slate-100 dark:border-slate-800">
+                  <strong>{t("documents.tutorNote")}</strong> {doc.reviewNote}
                 </div>
               )}
 
@@ -217,9 +221,9 @@ export default function Documents() {
                   <textarea
                     value={reviewNote[doc._id] || ""}
                     onChange={(e) => setReviewNote((s) => ({ ...s, [doc._id]: e.target.value }))}
-                    placeholder="Nota opcional (obligatoria si pides cambios)…"
+                    placeholder={t("documents.notePlaceholder")}
                     rows={2}
-                    className="w-full text-xs border border-slate-300 rounded-lg px-3 py-2"
+                    className="w-full text-xs border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2"
                   />
                   <div className="flex gap-2">
                     <button
@@ -227,14 +231,14 @@ export default function Documents() {
                       disabled={reviewing[doc._id]}
                       className="text-xs px-4 py-2 rounded-lg bg-brand-dark text-white font-medium hover:opacity-90 transition disabled:opacity-60"
                     >
-                      Aprobar
+                      {t("documents.approve")}
                     </button>
                     <button
                       onClick={() => handleReview(doc._id, "request_revision")}
                       disabled={reviewing[doc._id]}
-                      className="text-xs px-4 py-2 rounded-lg border border-amber-400 text-amber-600 hover:bg-amber-50 transition disabled:opacity-60"
+                      className="text-xs px-4 py-2 rounded-lg border border-amber-400 dark:border-amber-700 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/40 transition disabled:opacity-60"
                     >
-                      Solicitar cambios
+                      {t("documents.requestChanges")}
                     </button>
                   </div>
                 </div>

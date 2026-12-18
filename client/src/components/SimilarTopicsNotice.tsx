@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../lib/api";
+import { useT } from "../lib/i18n";
 
 interface SimilarTopic {
   topicId: string;
@@ -33,6 +34,7 @@ export default function SimilarTopicsNotice({
   showErrors = true,
   className = "",
 }: Props) {
+  const t = useT();
   const [similar, setSimilar] = useState<SimilarTopic[]>([]);
   const [checking, setChecking] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -81,9 +83,9 @@ export default function SimilarTopicsNotice({
   if (failed && showErrors) {
     return (
       <div
-        className={`text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 ${className}`}
+        className={`text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 ${className}`}
       >
-        No se pudo comprobar ahora mismo si ya existen temas parecidos.
+        {t("similarTopics.checkFailed")}
       </div>
     );
   }
@@ -92,27 +94,27 @@ export default function SimilarTopicsNotice({
 
   return (
     <div
-      className={`rounded-xl border border-amber-200 bg-amber-50/60 p-4 animate-fade-in ${className}`}
+      className={`rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50/60 p-4 animate-fade-in ${className}`}
     >
-      <div className="text-xs font-semibold text-amber-900 mb-1">
-        Ya hay temas parecidos publicados
+      <div className="text-xs font-semibold text-amber-900 dark:text-amber-200 mb-1">
+        {t("similarTopics.alreadyExist")}
       </div>
-      <p className="text-[11px] text-amber-800 mb-3">
+      <p className="text-[11px] text-amber-800 dark:text-amber-300 mb-3">
         {audience === "student"
-          ? "Antes de enviar tu propuesta, mira si alguno ya cubre tu idea. Los encontrarás en Recomendaciones."
-          : "Revisa que no estés duplicando un tema que ya existe en tu titulación."}
+          ? t("similarTopics.studentHint")
+          : t("similarTopics.tutorHint")}
       </p>
 
       <div className={`space-y-2 transition-opacity ${checking ? "opacity-60" : ""}`}>
         {similar.map((s) => (
           <div
             key={s.topicId}
-            className="flex items-center justify-between gap-3 bg-white rounded-lg border border-amber-100 px-3 py-2"
+            className="flex items-center justify-between gap-3 bg-white dark:bg-slate-900 rounded-lg border border-amber-100 dark:border-amber-900/40 px-3 py-2"
           >
             <div className="min-w-0">
-              <div className="text-sm text-slate-900 truncate">{s.title}</div>
-              <div className="text-[11px] text-slate-500 truncate">
-                {s.isOwn ? "Tuyo" : s.tutorName} · {s.type}
+              <div className="text-sm text-slate-900 dark:text-slate-100 truncate">{s.title}</div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                {s.isOwn ? t("similarTopics.yours") : s.tutorName} · {s.type}
               </div>
             </div>
             <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-brand-dark text-white flex-shrink-0">
@@ -123,7 +125,7 @@ export default function SimilarTopicsNotice({
       </div>
 
       <div className="text-[10px] text-amber-800/80 mt-2">
-        La similitud es orientativa: la calcula un modelo de IA y puede equivocarse.
+        {t("similarTopics.disclaimer")}
       </div>
     </div>
   );

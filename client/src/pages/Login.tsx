@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../store/auth";
+import NetworkBackground from "../components/NetworkBackground";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -30,19 +31,21 @@ export default function Login() {
         <div className="absolute -top-24 -left-24 w-96 h-96 bg-brand/30 rounded-full blur-3xl animate-float" />
         <div className="absolute -bottom-32 -right-16 w-[28rem] h-[28rem] bg-brand-dark/60 rounded-full blur-3xl animate-float-slow" />
         <div className="absolute top-1/3 right-1/4 w-64 h-64 bg-brand-mid/20 rounded-full blur-3xl animate-float" />
+        <NetworkBackground />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#0f0a0b]" />
       </div>
 
       <div className="relative w-full max-w-sm animate-fade-in-up">
         <div className="text-center mb-8">
           <div className="text-4xl font-bold text-white tracking-tight">
-            TFM<span className="text-brand">io</span>
+            TFE<span className="text-brand">studio</span>
           </div>
-          <p className="text-sm text-white/60 mt-2">Encuentra tu TFM. Gestiona tu camino.</p>
+          <p className="text-sm text-white/60 mt-2">Encuentra tu TFM/TFG. Gestiona tu camino.</p>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="bg-white/95 backdrop-blur rounded-2xl border border-white/20 p-6 shadow-2xl"
+          className="relative bg-white/95 backdrop-blur rounded-2xl border border-white/20 p-6 shadow-2xl shadow-brand-dark/40 ring-1 ring-brand/10"
         >
           <h1 className="text-lg font-semibold mb-4 text-slate-900">Iniciar sesión</h1>
 

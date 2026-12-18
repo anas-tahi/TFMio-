@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../lib/api";
 import SimilarTopicsNotice from "../components/SimilarTopicsNotice";
+import { useT } from "../lib/i18n";
 
 interface TutorOption {
   _id: string;
@@ -20,6 +21,7 @@ interface Suggestion {
 }
 
 export default function ProposeTopic() {
+  const t = useT();
   const [tutors, setTutors] = useState<TutorOption[]>([]);
   const [loadingTutors, setLoadingTutors] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -42,7 +44,7 @@ export default function ProposeTopic() {
       .get<{ tutors: TutorOption[] }>("/students/tutors")
       .then((res) => setTutors(res.data.tutors))
       .catch((err) => {
-        const msg = err?.response?.data?.message || "No se pudieron cargar los tutores";
+        const msg = err?.response?.data?.message || t("proposeTopic.loadTutorsError");
         setLoadError(msg);
       })
       .finally(() => setLoadingTutors(false));
@@ -82,8 +84,8 @@ export default function ProposeTopic() {
           setUnranked(0);
           setSuggestError(
             err?.response?.status === 503
-              ? "Las sugerencias de IA no están disponibles ahora mismo. Puedes elegir tutor manualmente."
-              : "No se pudieron cargar las sugerencias. Puedes elegir tutor manualmente."
+              ? t("proposeTopic.aiUnavailable")
+              : t("proposeTopic.suggestError")
           );
         })
         .finally(() => {
@@ -100,7 +102,7 @@ export default function ProposeTopic() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!tutorId || title.trim().length < 5 || description.trim().length < 20) {
-      setError("Completa todos los campos (título de al menos 5 caracteres, descripción de al menos 20)");
+      setError(t("proposeTopic.fillAllError"));
       return;
     }
     setError("");
@@ -109,7 +111,7 @@ export default function ProposeTopic() {
       await api.post("/proposals", { tutorId, title, description, type });
       setSubmitted(true);
     } catch (err: any) {
-      setError(err?.response?.data?.message || "No se pudo enviar la propuesta");
+      setError(err?.response?.data?.message || t("proposeTopic.submitError"));
     } finally {
       setSubmitting(false);
     }
@@ -118,17 +120,17 @@ export default function ProposeTopic() {
   if (submitted) {
     return (
       <div className="flex items-center justify-center px-4 py-20">
-        <div className="bg-white border border-slate-200 rounded-2xl p-8 max-w-md text-center">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-8 max-w-md text-center">
           <div className="text-2xl mb-2">📨</div>
-          <div className="text-sm font-medium text-slate-800">Propuesta enviada</div>
-          <div className="text-xs text-slate-500 mt-2">
-            El tutor la revisará y te llegará una notificación con su decisión.
+          <div className="text-sm font-medium text-slate-800 dark:text-slate-100">{t("proposeTopic.submittedTitle")}</div>
+          <div className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+            {t("proposeTopic.submittedSubtitle")}
           </div>
           <a
             href="/"
             className="inline-block mt-4 text-xs px-4 py-2 rounded-lg bg-brand-dark text-white font-medium hover:opacity-90 transition"
           >
-            Volver al panel
+            {t("proposeTopic.backToPanel")}
           </a>
         </div>
       </div>
@@ -141,36 +143,36 @@ export default function ProposeTopic() {
     <div className="px-4 py-10">
       <div className="max-w-lg mx-auto">
         <div className="mb-6">
-          <h1 className="text-lg font-semibold text-slate-900">Proponer un tema</h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Envía tu propia idea de TFM/TFG a un tutor de tu titulación.
+          <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t("proposeTopic.title")}</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            {t("proposeTopic.subtitle")}
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 space-y-4">
           <div>
-            <label className="text-xs text-slate-500 mb-1 block">Título</label>
+            <label className="text-xs text-slate-500 dark:text-slate-400 mb-1 block">{t("proposeTopic.titleLabel")}</label>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2"
-              placeholder="Título de tu propuesta de tema"
+              className="w-full text-sm border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2"
+              placeholder={t("proposeTopic.titlePlaceholder")}
             />
           </div>
 
           <div>
-            <label className="text-xs text-slate-500 mb-1 block">Descripción</label>
+            <label className="text-xs text-slate-500 dark:text-slate-400 mb-1 block">{t("proposeTopic.descriptionLabel")}</label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={5}
-              className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2"
-              placeholder="Explica de qué trata tu idea, qué te gustaría investigar o desarrollar"
+              className="w-full text-sm border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2"
+              placeholder={t("proposeTopic.descriptionPlaceholder")}
             />
           </div>
 
           {suggestError && (
-            <div className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+            <div className="text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 rounded-lg px-3 py-2">
               {suggestError}
             </div>
           )}
@@ -185,25 +187,25 @@ export default function ProposeTopic() {
           {showSuggestions && (
             <div className="rounded-xl border border-brand-mid/40 bg-brand-light/50 p-4">
               <div className="text-xs font-semibold text-brand-dark mb-2">
-                Tutores sugeridos por la IA
+                {t("proposeTopic.aiSuggestedTutors")}
               </div>
 
               {suggesting && suggestions.length === 0 && (
-                <div className="text-xs text-slate-500">Analizando tu propuesta…</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400">{t("proposeTopic.analyzing")}</div>
               )}
 
               <div className={`space-y-2 transition-opacity ${suggesting ? "opacity-60" : ""}`}>
                 {suggestions.slice(0, 3).map((s) => (
                   <div
                     key={s.tutorId}
-                    className="flex items-center justify-between gap-3 bg-white rounded-lg border border-slate-200 px-3 py-2"
+                    className="flex items-center justify-between gap-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2"
                   >
                     <div className="min-w-0">
-                      <div className="text-sm text-slate-900 truncate">{s.fullName}</div>
-                      <div className="text-[11px] text-slate-500 truncate">
+                      <div className="text-sm text-slate-900 dark:text-slate-100 truncate">{s.fullName}</div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                         {s.source === "topic" && s.topicTitle
-                          ? `Por su tema «${s.topicTitle}»`
-                          : "Por su perfil de especialidad"}
+                          ? `${t("proposeTopic.byTopic")} «${s.topicTitle}»`
+                          : t("proposeTopic.byProfile")}
                       </div>
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">
@@ -211,16 +213,16 @@ export default function ProposeTopic() {
                         {s.score}%
                       </span>
                       {s.atCapacity ? (
-                        <span className="text-[11px] text-slate-400">Completo</span>
+                        <span className="text-[11px] text-slate-400 dark:text-slate-500">{t("proposeTopic.full")}</span>
                       ) : tutorId === s.tutorId ? (
-                        <span className="text-[11px] text-emerald-700">Seleccionado</span>
+                        <span className="text-[11px] text-emerald-700">{t("proposeTopic.selected")}</span>
                       ) : (
                         <button
                           type="button"
                           onClick={() => setTutorId(s.tutorId)}
                           className="text-[11px] px-2.5 py-1 rounded-md border border-brand text-brand hover:bg-brand-light transition"
                         >
-                          Elegir
+                          {t("proposeTopic.choose")}
                         </button>
                       )}
                     </div>
@@ -229,30 +231,29 @@ export default function ProposeTopic() {
               </div>
 
               {unranked > 0 && (
-                <div className="text-[11px] text-slate-400 mt-2">
-                  {unranked} tutor(es) de tu titulación todavía no tienen perfil ni temas publicados,
-                  así que no se han podido valorar.
+                <div className="text-[11px] text-slate-400 dark:text-slate-500 mt-2">
+                  {unranked} {t("proposeTopic.unrankedNote")}
                 </div>
               )}
             </div>
           )}
 
-          {loadingTutors && <div className="text-xs text-slate-500">Cargando tutores…</div>}
+          {loadingTutors && <div className="text-xs text-slate-500 dark:text-slate-400">{t("proposeTopic.loadingTutors")}</div>}
           {loadError && (
-            <div className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+            <div className="text-xs text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-lg px-3 py-2">
               {loadError}
             </div>
           )}
 
           {!loadingTutors && !loadError && (
             <div>
-              <label className="text-xs text-slate-500 mb-1 block">Tutor</label>
+              <label className="text-xs text-slate-500 dark:text-slate-400 mb-1 block">{t("proposeTopic.tutorLabel")}</label>
               <select
                 value={tutorId}
                 onChange={(e) => setTutorId(e.target.value)}
-                className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2"
+                className="w-full text-sm border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2"
               >
-                <option value="">Selecciona un tutor…</option>
+                <option value="">{t("proposeTopic.selectTutor")}</option>
                 {tutors.map((t) => (
                   <option key={t._id} value={t._id}>
                     {t.fullName} — {t.department}
@@ -260,15 +261,15 @@ export default function ProposeTopic() {
                 ))}
               </select>
               {tutors.length === 0 && (
-                <div className="text-xs text-slate-400 mt-1">
-                  No hay tutores disponibles en tu titulación todavía.
+                <div className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+                  {t("proposeTopic.noTutors")}
                 </div>
               )}
             </div>
           )}
 
           <div>
-            <label className="text-xs text-slate-500 mb-1 block">Tipo</label>
+            <label className="text-xs text-slate-500 dark:text-slate-400 mb-1 block">{t("proposeTopic.typeLabel")}</label>
             <div className="flex gap-2">
               {(["TFM", "TFG"] as const).map((t) => (
                 <button
@@ -278,7 +279,7 @@ export default function ProposeTopic() {
                   className={`text-xs px-4 py-2 rounded-lg border ${
                     type === t
                       ? "bg-brand-dark text-white border-brand-dark"
-                      : "border-slate-300 text-slate-600"
+                      : "border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300"
                   }`}
                 >
                   {t}
@@ -288,7 +289,7 @@ export default function ProposeTopic() {
           </div>
 
           {error && (
-            <div className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+            <div className="text-xs text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-lg px-3 py-2">
               {error}
             </div>
           )}
@@ -298,7 +299,7 @@ export default function ProposeTopic() {
             disabled={submitting}
             className="w-full text-xs px-4 py-2.5 rounded-lg bg-brand-dark text-white font-medium hover:opacity-90 transition disabled:opacity-60"
           >
-            {submitting ? "Enviando…" : "Enviar propuesta"}
+            {submitting ? t("proposeTopic.sending") : t("proposeTopic.submit")}
           </button>
         </form>
       </div>

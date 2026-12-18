@@ -6,7 +6,7 @@ const api = axios.create({
 
 // Attach the JWT to every request if present
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("tfmio_token");
+  const token = localStorage.getItem("tfestudio_token");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -18,7 +18,7 @@ api.interceptors.response.use(
   (res) => res,
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem("tfmio_token");
+      localStorage.removeItem("tfestudio_token");
     }
     return Promise.reject(error);
   }

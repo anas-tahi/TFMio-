@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import api from "../lib/api";
+import { useT } from "../lib/i18n";
 
 interface Tutor {
   fullName: string;
@@ -18,6 +19,7 @@ interface Recommendation {
 }
 
 export default function Recommendations() {
+  const t = useT();
   const [items, setItems] = useState<Recommendation[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -33,7 +35,7 @@ export default function Recommendations() {
       .then((res) => setItems(res.data.recommendations))
       .catch((err) => {
         const msg =
-          err?.response?.data?.message || "No se pudieron cargar las recomendaciones";
+          err?.response?.data?.message || t("recommendations.loadError");
         setError(msg);
       })
       .finally(() => setLoading(false));
@@ -85,39 +87,39 @@ export default function Recommendations() {
     <div className="px-4 py-10">
       <div className="max-w-md mx-auto">
         <div className="mb-6 text-center">
-          <h1 className="text-lg font-semibold text-slate-900">Explora tus temas</h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Desliza a la derecha si te interesa, a la izquierda para pasar.
+          <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t("recommendations.title")}</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            {t("recommendations.subtitle")}
           </p>
         </div>
 
         {loading && (
-          <div className="text-sm text-slate-500 text-center">Calculando recomendaciones…</div>
+          <div className="text-sm text-slate-500 dark:text-slate-400 text-center">{t("recommendations.loading")}</div>
         )}
 
         {error && (
-          <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+          <div className="text-sm text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-lg px-3 py-2">
             {error}
           </div>
         )}
 
         {!loading && !error && items.length === 0 && (
-          <div className="text-sm text-slate-500 bg-white border border-slate-200 rounded-2xl p-6 text-center">
-            Aún no hay temas publicados para comparar con tu perfil.
+          <div className="text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 text-center">
+            {t("recommendations.empty")}
           </div>
         )}
 
         {!loading && !error && items.length > 0 && (
           <div className="relative" style={{ height: 420 }}>
             {!hasMore && (
-              <div className="absolute inset-0 flex items-center justify-center bg-white border border-slate-200 rounded-3xl text-center px-6">
+              <div className="absolute inset-0 flex items-center justify-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl text-center px-6">
                 <div>
                   <div className="text-2xl mb-2">🎉</div>
-                  <div className="text-sm font-medium text-slate-800">
-                    Has visto todas tus recomendaciones
+                  <div className="text-sm font-medium text-slate-800 dark:text-slate-100">
+                    {t("recommendations.doneTitle")}
                   </div>
-                  <div className="text-xs text-slate-500 mt-1">
-                    Vuelve más tarde cuando se publiquen nuevos temas.
+                  <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    {t("recommendations.doneSubtitle")}
                   </div>
                 </div>
               </div>
@@ -129,7 +131,7 @@ export default function Recommendations() {
                 onPointerMove={onPointerMove}
                 onPointerUp={onPointerUp}
                 onPointerLeave={onPointerUp}
-                className="absolute inset-0 bg-white border border-slate-200 rounded-3xl p-6 cursor-grab active:cursor-grabbing select-none touch-none"
+                className="absolute inset-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 cursor-grab active:cursor-grabbing select-none touch-none"
                 style={{
                   transform: `translateX(${dragX}px) rotate(${rotation}deg)`,
                   transition: dragging.current ? "none" : "transform 0.3s ease",
@@ -139,26 +141,26 @@ export default function Recommendations() {
                   className="absolute top-6 left-6 text-emerald-600 border-2 border-emerald-600 rounded-lg px-3 py-1 text-xs font-bold rotate-[-12deg]"
                   style={{ opacity: rightOpacity }}
                 >
-                  ME INTERESA
+                  {t("recommendations.interested")}
                 </div>
                 <div
-                  className="absolute top-6 right-6 text-slate-400 border-2 border-slate-400 rounded-lg px-3 py-1 text-xs font-bold rotate-[12deg]"
+                  className="absolute top-6 right-6 text-slate-400 dark:text-slate-500 border-2 border-slate-400 dark:border-slate-500 rounded-lg px-3 py-1 text-xs font-bold rotate-[12deg]"
                   style={{ opacity: leftOpacity }}
                 >
-                  PASAR
+                  {t("recommendations.skip")}
                 </div>
 
                 <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-brand text-white inline-block">
-                  {current.matchScore}% afinidad
+                  {current.matchScore}% {t("recommendations.affinity")}
                 </span>
 
-                <div className="text-base font-semibold text-slate-900 mt-4">
+                <div className="text-base font-semibold text-slate-900 dark:text-slate-100 mt-4">
                   {current.title}
                 </div>
-                <div className="text-xs text-slate-500 mt-1">
+                <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   {current.tutor?.fullName} · {current.department} · {current.type}
                 </div>
-                <p className="text-xs text-slate-600 mt-3 leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
                   {current.description}
                 </p>
 
@@ -167,7 +169,7 @@ export default function Recommendations() {
                     {current.skills.map((skill) => (
                       <span
                         key={skill}
-                        className="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200"
+                        className="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
                       >
                         {skill}
                       </span>
@@ -184,8 +186,8 @@ export default function Recommendations() {
             <button
               onClick={() => advance("skipped")}
               disabled={sending}
-              className="w-14 h-14 rounded-full border border-slate-300 text-slate-500 text-xl hover:bg-slate-100 transition disabled:opacity-60"
-              aria-label="Pasar"
+              className="w-14 h-14 rounded-full border border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-400 text-xl hover:bg-slate-100 dark:hover:bg-slate-700 dark:hover:bg-slate-600 transition disabled:opacity-60"
+              aria-label={t("recommendations.skipAria")}
             >
               ✕
             </button>
@@ -193,7 +195,7 @@ export default function Recommendations() {
               onClick={() => advance("interested")}
               disabled={sending}
               className="w-14 h-14 rounded-full bg-brand-dark text-white text-xl hover:opacity-90 transition disabled:opacity-60"
-              aria-label="Me interesa"
+              aria-label={t("recommendations.interestedAria")}
             >
               ♥
             </button>
@@ -201,7 +203,7 @@ export default function Recommendations() {
         )}
 
         {!loading && !error && items.length > 0 && (
-          <div className="text-center text-xs text-slate-400 mt-4">
+          <div className="text-center text-xs text-slate-400 dark:text-slate-500 mt-4">
             {Math.min(index + (hasMore ? 1 : 0), items.length)} / {items.length}
           </div>
         )}

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../lib/api";
 import { useAuth } from "../store/auth";
+import { useT } from "../lib/i18n";
 
 const SKILL_OPTIONS = [
   "Machine Learning", "NLP", "Computer Vision", "Data Science",
@@ -15,7 +16,14 @@ const WORK_STYLES = [
   "Balanced",
 ];
 
+const workStyleKeys: Record<string, "workStyle.applied" | "workStyle.research" | "workStyle.balanced"> = {
+  "Applied / engineering-focused": "workStyle.applied",
+  "Research-focused": "workStyle.research",
+  "Balanced": "workStyle.balanced",
+};
+
 export default function ProfileSetup() {
+  const t = useT();
   const navigate = useNavigate();
   const user = useAuth((s) => s.user);
   const loadMe = useAuth((s) => s.loadMe);
@@ -43,7 +51,7 @@ export default function ProfileSetup() {
     } catch (err: unknown) {
       const msg =
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-        "No se pudo guardar el perfil";
+        t("profileSetup.saveError");
       setError(msg);
     } finally {
       setSaving(false);
@@ -54,21 +62,21 @@ export default function ProfileSetup() {
     <div className="flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-lg">
         <div className="mb-5">
-          <h1 className="text-lg font-semibold text-slate-900">Completa tu perfil</h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Esto ayuda a la IA a recomendarte los mejores temas de TFM/TFG.
+          <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t("profileSetup.title")}</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            {t("profileSetup.subtitle")}
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
           {error && (
-            <div className="mb-3 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+            <div className="mb-3 text-sm text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-lg px-3 py-2">
               {error}
             </div>
           )}
 
-          <label className="block text-xs text-slate-600 mb-1">
-            Habilidades técnicas <span className="text-slate-400">(selecciona todas las que apliquen)</span>
+          <label className="block text-xs text-slate-600 dark:text-slate-300 mb-1">
+            {t("profileSetup.skillsLabel")} <span className="text-slate-400 dark:text-slate-500">{t("profileSetup.skillsHint")}</span>
           </label>
           <div className="flex flex-wrap gap-2 mb-4">
             {SKILL_OPTIONS.map((skill) => {
@@ -81,7 +89,7 @@ export default function ProfileSetup() {
                   className={`text-xs px-3 py-1.5 rounded-lg border transition ${
                     active
                       ? "bg-brand-light text-brand-dark border-brand-mid font-medium"
-                      : "bg-white text-slate-600 border-slate-300 hover:border-brand-mid"
+                      : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-brand-mid"
                   }`}
                 >
                   {skill}
@@ -90,25 +98,25 @@ export default function ProfileSetup() {
             })}
           </div>
 
-          <label className="block text-xs text-slate-600 mb-1">
-            Intereses de investigación <span className="text-slate-400">(texto libre)</span>
+          <label className="block text-xs text-slate-600 dark:text-slate-300 mb-1">
+            {t("profileSetup.interestsLabel")} <span className="text-slate-400 dark:text-slate-500">{t("profileSetup.interestsHint")}</span>
           </label>
           <textarea
             value={interests}
             onChange={(e) => setInterests(e.target.value)}
             rows={3}
-            className="w-full mb-4 px-3 py-2 rounded-lg border border-slate-300 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-brand/40"
-            placeholder="Ej: sistemas de recomendación, LLMs, tecnología educativa"
+            className="w-full mb-4 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-brand/40"
+            placeholder={t("profileSetup.interestsPlaceholder")}
           />
 
-          <label className="block text-xs text-slate-600 mb-1">Estilo de trabajo preferido</label>
+          <label className="block text-xs text-slate-600 dark:text-slate-300 mb-1">{t("profileSetup.workStyleLabel")}</label>
           <select
             value={workStyle}
             onChange={(e) => setWorkStyle(e.target.value)}
-            className="w-full mb-5 px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand/40"
+            className="w-full mb-5 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm focus:outline-none focus:ring-2 focus:ring-brand/40"
           >
             {WORK_STYLES.map((ws) => (
-              <option key={ws} value={ws}>{ws}</option>
+              <option key={ws} value={ws}>{t(workStyleKeys[ws])}</option>
             ))}
           </select>
 
@@ -117,7 +125,7 @@ export default function ProfileSetup() {
             disabled={saving}
             className="w-full py-2 rounded-lg bg-brand-dark text-white text-sm font-medium hover:opacity-90 disabled:opacity-60 transition"
           >
-            {saving ? "Guardando…" : "Guardar perfil"}
+            {saving ? t("profileSetup.saving") : t("profileSetup.save")}
           </button>
         </form>
       </div>

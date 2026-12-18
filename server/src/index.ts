@@ -36,7 +36,7 @@ async function start() {
   app.use(express.json());
 
   app.get("/api/health", (_req, res) => {
-    res.json({ status: "ok", service: "TFMio API", time: new Date().toISOString() });
+    res.json({ status: "ok", service: "TFEstudio API", time: new Date().toISOString() });
   });
 
   app.use("/api/auth", authRoutes);
@@ -65,7 +65,7 @@ async function start() {
   app.use(errorHandler);
 
   app.listen(env.port, () => {
-    console.log(`✓ TFMio API running on http://localhost:${env.port}`);
+    console.log(`✓ TFEstudio API running on http://localhost:${env.port}`);
     console.log(`  Environment: ${env.nodeEnv}`);
   });
 

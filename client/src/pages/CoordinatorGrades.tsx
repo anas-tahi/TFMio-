@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../lib/api";
+import { useT } from "../lib/i18n";
+import { useUI } from "../store/ui";
 
 interface GradedWork {
   _id: string;
@@ -11,6 +13,8 @@ interface GradedWork {
 }
 
 export default function CoordinatorGrades() {
+  const t = useT();
+  const lang = useUI((s) => s.lang);
   const [works, setWorks] = useState<GradedWork[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -20,7 +24,7 @@ export default function CoordinatorGrades() {
     api
       .get<{ works: GradedWork[] }>("/grade-release")
       .then((res) => setWorks(res.data.works))
-      .catch(() => setError("No se pudieron cargar las calificaciones"))
+      .catch(() => setError(t("coordGrades.loadError")))
       .finally(() => setLoading(false));
   }, []);
 
@@ -34,7 +38,7 @@ export default function CoordinatorGrades() {
         )
       );
     } catch (err: any) {
-      alert(err?.response?.data?.message || "No se pudo publicar la nota");
+      alert(err?.response?.data?.message || t("coordGrades.publishError"));
     } finally {
       setPublishing((s) => ({ ...s, [workId]: false }));
     }
@@ -49,40 +53,40 @@ export default function CoordinatorGrades() {
     const passed = w.gradeLabel === "Aprobado";
 
     return (
-      <div key={w._id} className="bg-white rounded-2xl border border-slate-200 p-5">
+      <div key={w._id} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <div className="text-sm font-medium text-slate-900">{w.student.fullName}</div>
-            <div className="text-xs text-slate-500">{w.student.email}</div>
+            <div className="text-sm font-medium text-slate-900 dark:text-slate-100">{w.student.fullName}</div>
+            <div className="text-xs text-slate-500 dark:text-slate-400">{w.student.email}</div>
           </div>
           {finalGrade !== undefined && (
             <div className="text-right">
-              <div className="text-lg font-semibold text-slate-900">
+              <div className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                 {finalGrade.toFixed(2)}
-                <span className="text-xs text-slate-400 font-normal"> / 10</span>
+                <span className="text-xs text-slate-400 dark:text-slate-500 font-normal"> / 10</span>
               </div>
               <span
                 className={`inline-block text-[10px] font-medium px-2 py-0.5 rounded-full mt-1 ${
-                  passed ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"
+                  passed ? "bg-emerald-50 text-emerald-700" : "bg-red-50 dark:bg-red-950/30 text-red-700 dark:text-red-400"
                 }`}
               >
-                {w.gradeLabel}
+                {w.gradeLabel === "Aprobado" ? t("common.passed") : t("common.failed")}
               </span>
             </div>
           )}
         </div>
 
-        <div className="text-xs text-slate-500 mt-2">
-          Tema: <span className="text-slate-700">{w.topic.title}</span> · Tutor:{" "}
-          <span className="text-slate-700">{w.tutor.fullName}</span>
+        <div className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+          {t("common.topic")}: <span className="text-slate-700 dark:text-slate-300">{w.topic.title}</span> · {t("myWorks.tutorLabel")}:{" "}
+          <span className="text-slate-700 dark:text-slate-300">{w.tutor.fullName}</span>
         </div>
 
         <div className="mt-4">
           {released ? (
             <span className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5 inline-block">
-              Publicada
+              {t("myWorks.published")}
               {w.grade?.releasedAt
-                ? ` el ${new Date(w.grade.releasedAt).toLocaleDateString("es-ES")}`
+                ? ` ${t("coordGrades.publishedOn")} ${new Date(w.grade.releasedAt).toLocaleDateString(lang === "es" ? "es-ES" : "en-US")}`
                 : ""}
             </span>
           ) : (
@@ -91,7 +95,7 @@ export default function CoordinatorGrades() {
               disabled={publishing[w._id]}
               className="text-xs px-4 py-2 rounded-lg bg-brand-dark text-white font-medium hover:opacity-90 transition disabled:opacity-60"
             >
-              {publishing[w._id] ? "Publicando…" : "Publicar nota"}
+              {publishing[w._id] ? t("coordGrades.publishing") : t("coordGrades.publish")}
             </button>
           )}
         </div>
@@ -103,29 +107,29 @@ export default function CoordinatorGrades() {
     <div className="px-4 py-10">
       <div className="max-w-2xl mx-auto">
         <div className="mb-6">
-          <h1 className="text-lg font-semibold text-slate-900">Calificaciones</h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Notas finales de tu titulación. El estudiante no ve su nota hasta que la publiques.
+          <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t("coordGrades.title")}</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            {t("coordGrades.subtitle")}
           </p>
         </div>
 
-        {loading && <div className="text-sm text-slate-500">Cargando…</div>}
+        {loading && <div className="text-sm text-slate-500 dark:text-slate-400">{t("common.loading")}</div>}
         {error && (
-          <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+          <div className="text-sm text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-lg px-3 py-2">
             {error}
           </div>
         )}
 
         {!loading && !error && works.length === 0 && (
-          <div className="text-sm text-slate-500 bg-white border border-slate-200 rounded-2xl p-6 text-center">
-            Todavía no hay trabajos calificados en tu titulación.
+          <div className="text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 text-center">
+            {t("coordGrades.empty")}
           </div>
         )}
 
         {pending.length > 0 && (
           <>
-            <h2 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">
-              Pendientes de publicar
+            <h2 className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-3">
+              {t("coordGrades.pendingSection")}
             </h2>
             <div className="space-y-3 mb-8">{pending.map(renderCard)}</div>
           </>
@@ -133,8 +137,8 @@ export default function CoordinatorGrades() {
 
         {published.length > 0 && (
           <>
-            <h2 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">
-              Ya publicadas
+            <h2 className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-3">
+              {t("coordGrades.publishedSection")}
             </h2>
             <div className="space-y-3">{published.map(renderCard)}</div>
           </>

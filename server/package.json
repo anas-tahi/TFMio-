@@ -1,7 +1,7 @@
 {
-  "name": "tfmio-server",
+  "name": "tfestudio-server",
   "version": "0.1.0",
-  "description": "TFMio backend API — ETSIIT UGR",
+  "description": "TFEstudio backend API — ETSIIT UGR",
   "main": "dist/index.js",
   "type": "module",
   "scripts": {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../lib/api";
+import { useT } from "../lib/i18n";
 
 interface Criterion {
   name: string;
@@ -32,6 +33,7 @@ function RubricForm({
   initial?: RubricData;
   onSaved: () => void;
 }) {
+  const t = useT();
   const [criteria, setCriteria] = useState<Criterion[]>(
     initial?.criteria?.length ? initial.criteria : [emptyCriterion()]
   );
@@ -57,7 +59,7 @@ function RubricForm({
 
   async function handleSave() {
     if (criteria.some((c) => !c.name.trim())) {
-      alert("Todos los criterios necesitan un nombre");
+      alert(t("rubric.criteriaNameError"));
       return;
     }
     setSaving(true);
@@ -65,16 +67,16 @@ function RubricForm({
       await api.put("/rubrics", { role, criteria, roleWeight });
       onSaved();
     } catch (err: any) {
-      alert(err?.response?.data?.message || "No se pudo guardar la rúbrica");
+      alert(err?.response?.data?.message || t("rubric.saveError"));
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-6">
-      <div className="text-sm font-semibold text-slate-800 mb-3">
-        Rúbrica del {role === "tutor" ? "tutor" : "tribunal"}
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6">
+      <div className="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-3">
+        {t("rubric.rubricOf")} {role === "tutor" ? t("rubric.tutor") : t("rubric.jury")}
       </div>
 
       <div className="space-y-2 mb-3">
@@ -83,27 +85,27 @@ function RubricForm({
             <input
               value={c.name}
               onChange={(e) => updateCriterion(i, "name", e.target.value)}
-              placeholder="Nombre del criterio"
-              className="flex-1 text-xs border border-slate-300 rounded-lg px-3 py-2"
+              placeholder={t("rubric.criterionName")}
+              className="flex-1 text-xs border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2"
             />
             <input
               type="number"
               value={c.maxPoints}
               onChange={(e) => updateCriterion(i, "maxPoints", e.target.value)}
-              placeholder="Máx."
-              className="w-16 text-xs border border-slate-300 rounded-lg px-2 py-2"
+              placeholder={t("rubric.max")}
+              className="w-16 text-xs border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-2"
             />
             <input
               type="number"
               step="0.1"
               value={c.weight}
               onChange={(e) => updateCriterion(i, "weight", e.target.value)}
-              placeholder="Peso"
-              className="w-16 text-xs border border-slate-300 rounded-lg px-2 py-2"
+              placeholder={t("rubric.weight")}
+              className="w-16 text-xs border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-2"
             />
             <button
               onClick={() => removeCriterion(i)}
-              className="text-xs text-slate-400 hover:text-red-500"
+              className="text-xs text-slate-400 dark:text-slate-500 hover:text-red-500"
             >
               ✕
             </button>
@@ -115,12 +117,12 @@ function RubricForm({
         onClick={addCriterion}
         className="text-xs text-brand font-medium mb-4"
       >
-        + Añadir criterio
+        {t("rubric.addCriterion")}
       </button>
 
       <div className="flex items-center gap-2 mb-4">
-        <label className="text-xs text-slate-500">
-          Ponderación de este rol en la nota final (0–1)
+        <label className="text-xs text-slate-500 dark:text-slate-400">
+          {t("rubric.roleWeightLabel")}
         </label>
         <input
           type="number"
@@ -129,7 +131,7 @@ function RubricForm({
           max="1"
           value={roleWeight}
           onChange={(e) => setRoleWeight(Number(e.target.value))}
-          className="w-20 text-xs border border-slate-300 rounded-lg px-2 py-2"
+          className="w-20 text-xs border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-2"
         />
       </div>
 
@@ -138,13 +140,14 @@ function RubricForm({
         disabled={saving}
         className="text-xs px-4 py-2 rounded-lg bg-brand-dark text-white font-medium hover:opacity-90 transition disabled:opacity-60"
       >
-        {saving ? "Guardando…" : "Guardar rúbrica"}
+        {saving ? t("rubric.saving") : t("rubric.save")}
       </button>
     </div>
   );
 }
 
 export default function RubricEditor() {
+  const t = useT();
   const [rubrics, setRubrics] = useState<RubricData[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -167,18 +170,17 @@ export default function RubricEditor() {
     <div className="px-4 py-10">
       <div className="max-w-lg mx-auto">
         <div className="mb-6">
-          <h1 className="text-lg font-semibold text-slate-900">Rúbricas de calificación</h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Define criterios distintos para el tutor y el tribunal, con su propia ponderación.
+          <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t("rubricEditor.title")}</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            {t("rubricEditor.subtitle")}
           </p>
-          <p className="text-xs text-slate-400 mt-2">
-            Reparto oficial de la UGR para el TFM: tribunal 70 % (0.7) y tutor 30 % (0.3). Las dos
-            ponderaciones deberían sumar 1.
+          <p className="text-xs text-slate-400 dark:text-slate-500 mt-2">
+            {t("rubricEditor.officialNote")}
           </p>
         </div>
 
         {loading ? (
-          <div className="text-sm text-slate-500">Cargando…</div>
+          <div className="text-sm text-slate-500 dark:text-slate-400">{t("common.loading")}</div>
         ) : (
           <div className="space-y-4">
             <RubricForm role="tutor" initial={tutorRubric} onSaved={load} />

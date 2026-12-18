@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import { User } from "../models/User.js";
 import { Topic } from "../models/Topic.js";
 import { cosineSimilarity } from "../services/llm.service.js";
+import { toPercent } from "../utils/similarity.js";
 import { TopicStatus } from "../types/index.js";
 
 /**
@@ -38,7 +39,7 @@ export async function getRecommendations(req: Request, res: Response, next: Next
         const topicObj = topic.toJSON() as Record<string, unknown>;
         return {
           ...topicObj,
-          matchScore: Math.round(score * 100), // 0–100, shown as "% match" on cards
+          matchScore: toPercent(score), // 0–100 (clamped), shown as "% match" on cards
         };
       })
       .sort((a, b) => b.matchScore - a.matchScore);

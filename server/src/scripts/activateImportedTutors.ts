@@ -18,7 +18,7 @@ async function main() {
   await connectDB();
 
   const tutors = await User.find({
-    email: { $regex: /@fake\.tfmio\.es$/ },
+    email: { $regex: /@fake\.tfestudio\.es$/ },
     isActivated: false,
   }).select("+activationCode");
 

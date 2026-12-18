@@ -1,11 +1,11 @@
-# TFMio — Phase 1 Quickstart
+# TFEstudio — Phase 1 Quickstart
 
-This is the foundation of TFMio. Everything the rest of the app builds on is here and working: authentication, all database models, role-based access control, and the AI/LLM service layer.
+This is the foundation of TFEstudio. Everything the rest of the app builds on is here and working: authentication, all database models, role-based access control, and the AI/LLM service layer.
 
 ## What's inside
 
 ```
-TFMio/
+TFEstudio/
 ├── server/                  Node.js + Express + TypeScript API
 │   ├── src/
 │   │   ├── config/          env loader + MongoDB connection
@@ -43,7 +43,7 @@ npm run dev
 You should see:
 ```
 ✓ MongoDB connected
-✓ TFMio API running on http://localhost:5000
+✓ TFEstudio API running on http://localhost:5000
 ```
 
 ### Step 3 — frontend (new terminal)
@@ -76,12 +76,12 @@ You'll see a fake student profile get embedded and four topics ranked by match p
 ## Push to GitHub
 
 ```bash
-cd TFMio
+cd TFEstudio
 git init
 git add .
 git commit -m "Phase 1: foundation — auth, models, AI service layer"
 git branch -M main
-git remote add origin https://github.com/anas-tahi/TFMio-.git
+git remote add origin https://github.com/anas-tahi/TFEstudio-.git
 git push -u origin main
 ```
 

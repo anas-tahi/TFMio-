@@ -28,7 +28,7 @@ export async function generateAssignmentReport(req: Request, res: Response, next
     res.setHeader("Content-Disposition", "attachment; filename=asignaciones-tfm.pdf");
     doc.pipe(res);
 
-    doc.fontSize(18).fillColor("#534AB7").text("TFMio — Informe de asignaciones", { align: "left" });
+    doc.fontSize(18).fillColor("#534AB7").text("TFEstudio — Informe de asignaciones", { align: "left" });
     doc.moveDown(0.3);
     doc.fontSize(10).fillColor("#666666").text(`Generado el ${new Date().toLocaleDateString("es-ES")}`);
     doc.moveDown(1.5);

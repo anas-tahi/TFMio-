@@ -6,15 +6,24 @@ import { Work } from "../models/Work.js";
 import { TopicProposal } from "../models/TopicProposal.js";
 import { Degree } from "../models/Degree.js";
 import { cosineSimilarity, buildProfileText, generateMatchSummary } from "../services/llm.service.js";
-import { InterestStatus, TopicStatus, WorkStage, NotificationType, ProposalStatus } from "../types/index.js";
+import { InterestStatus, TopicStatus, WorkStage, NotificationType, ProposalStatus, TutorFinalDecision } from "../types/index.js";
 import { notify } from "../services/notification.service.js";
 import { isPastDeadline } from "../utils/deadlineCheck.js";
+import { MAX_MATCHES_PER_TUTOR } from "../config/limits.js";
 
-const MAX_MATCHES_PER_TUTOR = 4;
 
-/** True if the student already has an active match (not rejected/closed). */
+
+/**
+ * True if the student already has an active match. A Work the tutor
+ * cancelled after the coordinator's review (tutorFinalDecision: CANCELLED)
+ * doesn't count — otherwise that student would be permanently unable to get
+ * matched to anyone else, since the old Work record never goes away.
+ */
 async function hasActiveMatch(studentId: string): Promise<boolean> {
-  const count = await Work.countDocuments({ student: studentId });
+  const count = await Work.countDocuments({
+    student: studentId,
+    tutorFinalDecision: { $ne: TutorFinalDecision.CANCELLED },
+  });
   return count > 0;
 }
 
@@ -27,6 +36,18 @@ async function isPastMatchingDeadline(degreeId?: unknown): Promise<boolean> {
   if (!degreeId) return false;
   const degree = await Degree.findById(degreeId);
   return isPastDeadline(degree?.matchingDeadline);
+}
+
+/**
+ * How many students are already matched to this specific topic (a topic can
+ * have more than one spot, e.g. totalSpots: 2). A cancelled match doesn't
+ * take up a spot.
+ */
+async function acceptedCountForTopic(topicId: string): Promise<number> {
+  return Work.countDocuments({
+    topic: topicId,
+    tutorFinalDecision: { $ne: TutorFinalDecision.CANCELLED },
+  });
 }
 
 /**
@@ -164,6 +185,11 @@ export async function decideInterest(req: Request, res: Response, next: NextFunc
       }
       if (await hasActiveMatch(student._id)) {
         return res.status(409).json({ message: "Este estudiante ya tiene un tema asignado" });
+      }
+      const topicDoc = await Topic.findById(topic._id).select("totalSpots");
+      const takenSpots = await acceptedCountForTopic(topic._id);
+      if (takenSpots >= (topicDoc?.totalSpots ?? 1)) {
+        return res.status(409).json({ message: "Este tema ya no tiene plazas disponibles" });
       }
     }
 

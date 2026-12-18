@@ -1,4 +1,4 @@
-# TFMio
+# TFEstudio
 
 Encuentra tu TFM. Gestiona tu camino.
 
@@ -19,7 +19,7 @@ Fase 1 (fundamentos) y Fase 2 (motor de emparejamiento con IA) completadas. Fase
 ## Estructura del monorepo
 
 ```
-TFMio/
+TFEstudio/
 ├── server/     API en Node.js + Express + TypeScript
 └── client/     Frontend en React + Vite + TypeScript
 ```

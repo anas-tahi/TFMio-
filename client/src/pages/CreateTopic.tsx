@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../lib/api";
 import SimilarTopicsNotice from "../components/SimilarTopicsNotice";
+import { useT } from "../lib/i18n";
 
 interface Degree {
   _id: string;
@@ -17,6 +18,7 @@ const SKILL_OPTIONS = [
 ];
 
 export default function CreateTopic() {
+  const t = useT();
   const navigate = useNavigate();
   const [degrees, setDegrees] = useState<Degree[]>([]);
   const [title, setTitle] = useState("");
@@ -65,7 +67,7 @@ export default function CreateTopic() {
       const msg =
         (err as { response?: { data?: { message?: string; errors?: { message: string }[] } } })
           ?.response?.data;
-      setError(msg?.errors?.[0]?.message || msg?.message || "No se pudo crear el tema");
+      setError(msg?.errors?.[0]?.message || msg?.message || t("createTopic.createError"));
     } finally {
       setSaving(false);
     }
@@ -75,38 +77,38 @@ export default function CreateTopic() {
     <div className="flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-xl">
         <div className="mb-5">
-          <h1 className="text-lg font-semibold text-slate-900">Publicar un tema de TFM/TFG</h1>
-          <p className="text-sm text-slate-500 mt-1">
-            La descripción se usará para generar recomendaciones automáticas a los estudiantes.
+          <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t("createTopic.title")}</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            {t("createTopic.subtitle")}
           </p>
         </div>
 
-        <form className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <form className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
           {error && (
-            <div className="mb-3 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+            <div className="mb-3 text-sm text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-lg px-3 py-2">
               {error}
             </div>
           )}
 
-          <label className="block text-xs text-slate-600 mb-1">Título</label>
+          <label className="block text-xs text-slate-600 dark:text-slate-300 mb-1">{t("createTopic.titleLabel")}</label>
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
             minLength={5}
-            className="w-full mb-3 px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand/40"
-            placeholder="Ej: Sistema de recomendación inteligente para proyectos académicos"
+            className="w-full mb-3 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm focus:outline-none focus:ring-2 focus:ring-brand/40"
+            placeholder={t("createTopic.titlePlaceholder")}
           />
 
-          <label className="block text-xs text-slate-600 mb-1">Descripción</label>
+          <label className="block text-xs text-slate-600 dark:text-slate-300 mb-1">{t("createTopic.descriptionLabel")}</label>
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             required
             minLength={20}
             rows={4}
-            className="w-full mb-3 px-3 py-2 rounded-lg border border-slate-300 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-brand/40"
-            placeholder="Describe el tema, sus objetivos y qué se espera del estudiante..."
+            className="w-full mb-3 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-brand/40"
+            placeholder={t("createTopic.descriptionPlaceholder")}
           />
 
           <SimilarTopicsNotice
@@ -119,21 +121,21 @@ export default function CreateTopic() {
 
           <div className="grid grid-cols-2 gap-3 mb-3">
             <div>
-              <label className="block text-xs text-slate-600 mb-1">Departamento</label>
+              <label className="block text-xs text-slate-600 dark:text-slate-300 mb-1">{t("createTopic.departmentLabel")}</label>
               <input
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
                 required
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand/40"
-                placeholder="Ej: DECSAI"
+                className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm focus:outline-none focus:ring-2 focus:ring-brand/40"
+                placeholder={t("createTopic.departmentPlaceholder")}
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-600 mb-1">Tipo</label>
+              <label className="block text-xs text-slate-600 dark:text-slate-300 mb-1">{t("createTopic.typeLabel")}</label>
               <select
                 value={type}
                 onChange={(e) => setType(e.target.value as "TFM" | "TFG")}
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand/40"
+                className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm focus:outline-none focus:ring-2 focus:ring-brand/40"
               >
                 <option value="TFM">TFM</option>
                 <option value="TFG">TFG</option>
@@ -141,8 +143,8 @@ export default function CreateTopic() {
             </div>
           </div>
 
-          <label className="block text-xs text-slate-600 mb-1">
-            Titulaciones a las que aplica <span className="text-slate-400">(selecciona al menos una)</span>
+          <label className="block text-xs text-slate-600 dark:text-slate-300 mb-1">
+            {t("createTopic.degreesLabel")} <span className="text-slate-400 dark:text-slate-500">{t("createTopic.degreesHint")}</span>
           </label>
           <div className="flex flex-wrap gap-2 mb-3">
             {degrees.map((d) => {
@@ -155,7 +157,7 @@ export default function CreateTopic() {
                   className={`text-xs px-3 py-1.5 rounded-lg border transition ${
                     active
                       ? "bg-brand-light text-brand-dark border-brand-mid font-medium"
-                      : "bg-white text-slate-600 border-slate-300 hover:border-brand-mid"
+                      : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-brand-mid"
                   }`}
                 >
                   {d.shortName}
@@ -163,14 +165,14 @@ export default function CreateTopic() {
               );
             })}
             {degrees.length === 0 && (
-              <span className="text-xs text-slate-400">
-                No hay titulaciones cargadas — ejecuta el seed script.
+              <span className="text-xs text-slate-400 dark:text-slate-500">
+                {t("createTopic.noDegrees")}
               </span>
             )}
           </div>
 
-          <label className="block text-xs text-slate-600 mb-1">
-            Habilidades relevantes <span className="text-slate-400">(opcional)</span>
+          <label className="block text-xs text-slate-600 dark:text-slate-300 mb-1">
+            {t("createTopic.skillsLabel")} <span className="text-slate-400 dark:text-slate-500">{t("createTopic.skillsHint")}</span>
           </label>
           <div className="flex flex-wrap gap-2 mb-3">
             {SKILL_OPTIONS.map((skill) => {
@@ -183,7 +185,7 @@ export default function CreateTopic() {
                   className={`text-xs px-3 py-1.5 rounded-lg border transition ${
                     active
                       ? "bg-brand-light text-brand-dark border-brand-mid font-medium"
-                      : "bg-white text-slate-600 border-slate-300 hover:border-brand-mid"
+                      : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-brand-mid"
                   }`}
                 >
                   {skill}
@@ -192,13 +194,13 @@ export default function CreateTopic() {
             })}
           </div>
 
-          <label className="block text-xs text-slate-600 mb-1">Plazas disponibles</label>
+          <label className="block text-xs text-slate-600 dark:text-slate-300 mb-1">{t("createTopic.spotsLabel")}</label>
           <input
             type="number"
             min={1}
             value={totalSpots}
             onChange={(e) => setTotalSpots(Number(e.target.value))}
-            className="w-24 mb-5 px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand/40"
+            className="w-24 mb-5 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-sm focus:outline-none focus:ring-2 focus:ring-brand/40"
           />
 
           <div className="flex gap-2">
@@ -206,9 +208,9 @@ export default function CreateTopic() {
               type="button"
               disabled={saving}
               onClick={(e) => handleSubmit(e, false)}
-              className="flex-1 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50 disabled:opacity-60 transition"
+              className="flex-1 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-60 transition"
             >
-              Guardar como borrador
+              {t("createTopic.saveDraft")}
             </button>
             <button
               type="button"
@@ -216,7 +218,7 @@ export default function CreateTopic() {
               onClick={(e) => handleSubmit(e, true)}
               className="flex-1 py-2 rounded-lg bg-brand-dark text-white text-sm font-medium hover:opacity-90 disabled:opacity-60 transition"
             >
-              {saving ? "Publicando…" : "Publicar tema"}
+              {saving ? t("createTopic.publishing") : t("createTopic.publish")}
             </button>
           </div>
         </form>

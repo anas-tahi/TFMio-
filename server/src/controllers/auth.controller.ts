@@ -3,22 +3,6 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { User } from "../models/User.js";
 import { signToken } from "../utils/jwt.js";
-import { UserRole } from "../types/index.js";
-
-const objectId = z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid id");
-
-const registerSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(6, "Password must be at least 6 characters"),
-  fullName: z.string().min(2),
-  role: z.nativeEnum(UserRole),
-  // optional role-specific fields
-  degree: objectId.optional(), // student's own titulación
-  year: z.number().optional(),
-  department: z.string().optional(),
-  degrees: z.array(objectId).optional(), // tutor: titulaciones supervised
-  degreeManaged: objectId.optional(), // coordinator: the ONE titulación they manage
-});
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -35,25 +19,6 @@ const setPasswordSchema = z.object({
   code: z.string().length(6),
   password: z.string().min(6, "Password must be at least 6 characters"),
 });
-
-export async function register(req: Request, res: Response, next: NextFunction) {
-  try {
-    const data = registerSchema.parse(req.body);
-
-    const existing = await User.findOne({ email: data.email });
-    if (existing) {
-      return res.status(409).json({ message: "Email already registered" });
-    }
-
-    const hashed = await bcrypt.hash(data.password, 10);
-    const user = await User.create({ ...data, password: hashed, isActivated: true });
-
-    const token = signToken({ userId: user._id.toString(), role: user.role });
-    return res.status(201).json({ token, user });
-  } catch (err) {
-    next(err);
-  }
-}
 
 export async function login(req: Request, res: Response, next: NextFunction) {
   try {
